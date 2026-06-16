@@ -1034,12 +1034,17 @@ function toggleTips() {
             cleanupEmptyRows();
         }
 
-        function refreshNo() {
-            const rows = tableBody.rows;
-            for (let i = 0; i < rows.length; i++) {
-                rows[i].cells[0].textContent = i + 1;
-            }
+function refreshNo() {
+    const rows = tableBody.rows;
+
+    for (let i = 0; i < rows.length; i++) {
+        if (i === rows.length - 1) {
+            rows[i].cells[0].textContent = "n+1...";
+        } else {
+            rows[i].cells[0].textContent = i + 1;
         }
+    }
+}
 
 
         /* ═══════════════════════════════════════════════

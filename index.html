@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -612,7 +611,7 @@
         <td style="padding:6px 10px; border:1px solid #ddd; font-weight:600; white-space:nowrap;">Letter sequence</td>
         <td style="padding:6px 10px; border:1px solid #ddd;  font-family:monospace;">X, Y</td>
         <td style="padding:6px 10px; border:1px solid #ddd;  font-family:monospace;">Z, A, B …</td>
-        <td style="padding:6px 10px; border:1px solid #ddd;  font-family:monospace;">…_X, …_Y, …_Z</td>
+        <td style="padding:6px 10px; border:1px solid #ddd;  font-family:monospace;">X,Y,Z,A,B,C...</td>
         <td style="padding:6px 10px; border:1px solid #ddd;">Wraps A→Z</td>
       </tr>
       <tr>
@@ -626,8 +625,15 @@
         <td style="padding:6px 10px; border:1px solid #ddd; font-weight:600; white-space:nowrap;">Repeating pattern</td>
         <td style="padding:6px 10px; border:1px solid #ddd;  font-family:monospace;">A, A, C, C</td>
         <td style="padding:6px 10px; border:1px solid #ddd;  font-family:monospace;">E, E, G, G …</td>
-        <td style="padding:6px 10px; border:1px solid #ddd;  font-family:monospace;">…_A, …_A, …_C</td>
+        <td style="padding:6px 10px; border:1px solid #ddd;  font-family:monospace;">A,A,C,C,E,E,G,G...</td>
         <td style="padding:6px 10px; border:1px solid #ddd;">Can detect group patern</td>
+      </tr>     
+	  <tr style="background:#f8f9fa;">
+        <td style="padding:6px 10px; border:1px solid #ddd; font-weight:600; white-space:nowrap;">With blank</td>
+        <td style="padding:6px 10px; border:1px solid #ddd;  font-family:monospace;">Row[1]=A,row[4]=B</td>
+        <td style="padding:6px 10px; border:1px solid #ddd;  font-family:monospace;">Row[1-3]=A,row[4-6]=B,Row[7-9]=C...</td>
+        <td style="padding:6px 10px; border:1px solid #ddd;  font-family:monospace;">A,A,A,B,B,B,C,C,C...</td>
+        <td style="padding:6px 10px; border:1px solid #ddd;">Smart fill + blank inherts previous row</td>
       </tr>
       <tr>
         <td style="padding:6px 10px; border:1px solid #ddd; font-weight:600; white-space:nowrap;">Repeat</td>
@@ -1226,7 +1232,22 @@ function refreshNo() {
                     if (!isShiftDown) { if (!isDragging) { clearSelection(); rangeOriginTd = td; } }
                     selectCell({ shiftKey: isShiftDown, ctrlKey: e.ctrlKey }, td);
                 };
-                input.oninput  = ()  => updateRowPreview(td.parentElement);
+                
+                // Multi-cell input sync logic
+                input.oninput  = (e) => {
+                    if (selectedCells.includes(td)) {
+                        const val = input.value;
+                        selectedCells.forEach(cell => {
+                            const cellInput = cell.querySelector('input');
+                            if (cellInput && cellInput !== input && !cellInput.readOnly) {
+                                cellInput.value = val;
+                                updateRowPreview(cell.parentElement);
+                            }
+                        });
+                    }
+                    updateRowPreview(td.parentElement);
+                };
+                
                 input.onkeydown = (e) => {
                     if (e.key === 'Enter') {
                         e.preventDefault();
@@ -1254,13 +1275,34 @@ function refreshNo() {
             const id = colCounter;
             const th = document.createElement('th');
             th.dataset.colId = id;
-            th.innerHTML = `<span class="col-header-label">Part ${id} <button class="btn-intable btn-success" onclick="smartFillCol(${id})" title="Auto-fill this part column with a smart sequence">⚡</button> <button class="btn-intable btn-danger" onclick="deleteColumn(${id})" title="Remove this part column">✕</button></span>`;
+            // Changed from deleteColumn(id) to clearColumn(id)
+            th.innerHTML = `<span class="col-header-label">Part ${id} <button class="btn-intable btn-success" onclick="smartFillCol(${id})" title="Auto-fill this part column with a smart sequence">⚡</button> <button class="btn-intable btn-danger" onclick="clearColumn(${id})" title="Clear values in this column">✕</button></span>`;
             document.getElementById('headerRow').insertBefore(th, document.getElementById('computedHeader'));
             for (let row of tableBody.rows) {
                 row.insertBefore(createCell(false, id, false, false, false), row.cells[row.cells.length - 1]);
             }
         }
 
+        // New clearColumn function instead of deleting the column entirely
+        function clearColumn(colId) {
+            const headerRow = document.getElementById('headerRow');
+            const colIdx = Array.from(headerRow.cells).findIndex(th => th.dataset.colId == colId);
+            if (colIdx > -1) {
+                for (let row of tableBody.rows) {
+                    const cell = row.cells[colIdx];
+                    if (cell) {
+                        const input = cell.querySelector('input');
+                        if (input && !input.readOnly) {
+                            input.value = '';
+                        }
+                    }
+                    updateRowPreview(row);
+                }
+            }
+        }
+
+        // Keeping old deleteColumn around just in case it's called elsewhere, 
+        // but the header button now calls clearColumn instead.
         function deleteColumn(colId) {
             const headerRow = document.getElementById('headerRow');
             const colIdx = Array.from(headerRow.cells).findIndex(th => th.dataset.colId == colId);
@@ -1579,14 +1621,6 @@ function updateRowPreview(row) {
 
         /* ═══════════════════════════════════════════════
            Column fill validation
-           colId = null  → validate ALL user columns
-           colId = id    → validate only that one column
-           Rules per column checked:
-             • entirely empty            → OK, skip
-             • only 1 row filled         → error
-             • first filled row ≠ row 1  → error
-             • gap between filled rows   → error
-           Returns null if OK, or error string if not.
         ═══════════════════════════════════════════════ */
 
         function validateColumnFill(colId = null) {
@@ -1611,21 +1645,11 @@ function updateRowPreview(row) {
 
                 if (filledRows.length === 0) return; // entirely empty → OK
 
-                if (filledRows.length === 1) {
-                    problems.push(`${colName}: only row ${filledRows[0] + 1} is filled.\n  → Fill at least 2 rows starting from row 1 to form a pattern.`);
-                    return;
-                }
-
+                // Remove at-least-2 and no-gaps requirements.
+                // Just require row 1 to be filled if there are any fills at all.
                 if (filledRows[0] !== 0) {
                     problems.push(`${colName}: starts at row ${filledRows[0] + 1}, not row 1.\n  → Must fill from row 1 downward.`);
                     return;
-                }
-
-                for (let k = 1; k < filledRows.length; k++) {
-                    if (filledRows[k] !== filledRows[k - 1] + 1) {
-                        problems.push(`${colName}: row ${filledRows[k-1] + 1} filled but row ${filledRows[k-1] + 2} is empty.\n  → Fill rows top-down without skipping.`);
-                        return;
-                    }
                 }
             });
 
@@ -1664,64 +1688,81 @@ function updateRowPreview(row) {
                 }
             }
 
-            if (filled.length < 2) return;
+            if (filled.length === 0) return;
 
-            const lastFilled  = filled[filled.length - 1];
-            const patternData = detectPattern(filled.map(f => f.val));
+            // Check if there is a consistent arithmetic gap between filled rows
+            let isConstantGap = true;
+            let gap = 0;
+            if (filled.length > 1) {
+                gap = filled[1].idx - filled[0].idx;
+                for (let k = 1; k < filled.length; k++) {
+                    if (filled[k].idx - filled[k-1].idx !== gap) {
+                        isConstantGap = false;
+                        break;
+                    }
+                }
+            } else {
+                isConstantGap = false;
+            }
 
-            for (let i = lastFilled.idx + 1; i < rows.length; i++) {
-                // Skip rows only when a folder IS loaded AND this row has no matching file.
-                // When no folder is loaded (manual mode), fill all rows freely.
+            let patternData = null;
+            if (filled.length > 1 && isConstantGap && gap > 0) {
+                patternData = detectPattern(filled.map(f => f.val));
+            }
+
+            let lastPatternVal = filled[filled.length - 1].val;
+
+            for (let i = 1; i < rows.length; i++) {
                 if (directoryHandle) {
                     const originalFileInp = rows[i].cells[1].querySelector('input');
-                    if (!originalFileInp || originalFileInp.value.trim() === "") {
-                        continue;
-                    }
+                    if (!originalFileInp || originalFileInp.value.trim() === "") continue;
                 }
 
                 const input = rows[i].cells[colIdx].querySelector('input');
 
-                if (patternData.type === 'alphanumeric') {
-                    const prevVal = rows[i - 1].cells[colIdx].querySelector('input').value;
-                    const match   = prevVal.match(/^(\D*(?:\d*\D+)*)(\d+)$/);
-                    if (match && match[1] !== undefined && match[2] !== undefined) {
-                        const leftText  = match[1];
-                        const prevNum   = parseInt(match[2], 10);
-                        const nextNum   = prevNum + patternData.step;
-                        const nextNumStr = String(nextNum).padStart(match[2].length, '0');
-                        input.value = leftText + nextNumStr;
+                // Skip calculation for rows that are already populated
+                if (input.value.trim() !== "") {
+                    continue;
+                }
+
+                // If it hits a target pattern step and we have valid constant gap pattern detected
+                if (patternData && (i - filled[0].idx) % gap === 0) {
+                    const stepNum = (i - filled[0].idx) / gap;
+                    
+                    if (patternData.type === 'alphanumeric') {
+                        const match = lastPatternVal.match(/^(\D*(?:\d*\D+)*)(\d+)$/);
+                        if (match && match[1] !== undefined && match[2] !== undefined) {
+                            const leftText  = match[1];
+                            const prevNum   = parseInt(match[2], 10);
+                            const nextNum   = prevNum + patternData.step;
+                            const nextNumStr = String(nextNum).padStart(match[2].length, '0');
+                            input.value = leftText + nextNumStr;
+                        } else {
+                            const patternIndex = stepNum % patternData.data.length;
+                            input.value = patternData.data[patternIndex];
+                        }
+                    } else if (patternData.type === 'arithmetic_num') {
+                        const prevVal = parseFloat(lastPatternVal);
+                        input.value = prevVal + patternData.step;
+                    } else if (patternData.type === 'arithmetic_char') {
+                        const charCode = lastPatternVal.charCodeAt(0);
+                        input.value = getNextChar(charCode, patternData.step);
+                    } else if (patternData.type === 'repeating_arithmetic') {
+                        const blockIdx = Math.floor(stepNum / patternData.blockSize);
+                        input.value = patternData.baseValue + (blockIdx * patternData.step);
+                    } else if (patternData.type === 'repeating_char_arithmetic') {
+                        const blockIdx = Math.floor(stepNum / patternData.blockSize);
+                        const baseCharCode = filled[0].val.charCodeAt(0);
+                        input.value = getNextChar(baseCharCode, blockIdx * patternData.step);
                     } else {
-                        const patternIndex = (i - lastFilled.idx - 1) % patternData.data.length;
+                        const patternIndex = stepNum % patternData.data.length;
                         input.value = patternData.data[patternIndex];
                     }
-
-                } else if (patternData.type === 'arithmetic_num') {
-                    const prevVal = parseFloat(rows[i - 1].cells[colIdx].querySelector('input').value);
-                    input.value = prevVal + patternData.step;
-
-                } else if (patternData.type === 'arithmetic_char') {
-                    const prevVal  = rows[i - 1].cells[colIdx].querySelector('input').value;
-                    const charCode = prevVal.charCodeAt(0);
-                    const step     = patternData.step;
-                    input.value    = getNextChar(charCode, step);
-
-                } else if (patternData.type === 'repeating_arithmetic') {
-                    const totalIndex = i - lastFilled.idx + (filled.length - 1);
-                    const blockIdx   = Math.floor(totalIndex / patternData.blockSize);
-                    input.value = patternData.baseValue + (blockIdx * patternData.step);
-
-                // ── NEW LOGIC FOR REPEATING CHARACTERS ──
-                } else if (patternData.type === 'repeating_char_arithmetic') {
-                    // Calculate which block this row belongs to based on absolute row index
-                    const blockIdx = Math.floor(i / patternData.blockSize);
-                    // Get the first character of the sequence (from Row 1)
-                    const baseCharCode = filled[0].val.charCodeAt(0);
-                    // Calculate character for this block
-                    input.value = getNextChar(baseCharCode, blockIdx * patternData.step);
-
+                    
+                    lastPatternVal = input.value;
                 } else {
-                    const patternIndex = (i - lastFilled.idx - 1) % patternData.data.length;
-                    input.value = patternData.data[patternIndex];
+                    // Row is empty and not a pattern target; inherit from the previous row
+                    input.value = rows[i - 1].cells[colIdx].querySelector('input').value;
                 }
 
                 if (typeof updateRowPreview === 'function') {

@@ -664,7 +664,7 @@
       </div>
 
       <p style="font-size:14px; color:var(--muted); margin-bottom:16px;">
-        The Smart Fill feature detects the pattern from the first rows you fill in and automatically completes the rest. You must provide <strong>at least two rows</strong> to establish a sequence.
+        The Smart Fill feature detects the pattern from the first rows you fill in and automatically completes the rest.
       </p>
 
       <table class="smartfill-table" role="table" aria-label="Smart Fill pattern types">
@@ -705,14 +705,16 @@
             <td>Leading-zero Numeric</td>
             <td>A3B05, A3B07</td>
             <td>A3B09, A3B11 … (zero preserved)</td>
+          </tr>  
+		  <tr>
+            <td>Pattern with skipped blank rows</td>
+            <td>A,,,B</td>
+            <td>A,A,A,B,B,B</td>
           </tr>
         </tbody>
       </table>
 
-      <div class="tip-box" style="margin-top:16px;">
-        <span class="tip-icon">💡</span>
-        <span>For repeating block patterns (e.g. A, A, B, B), write the entire repeat block twice in consecutive rows so Smart Fill can correctly detect the skip interval.</span>
-      </div>
+  
     </section>
 
     <!-- SECTION 5: Shortcuts -->

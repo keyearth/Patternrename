@@ -19,22 +19,26 @@
     </script>
 
     <!-- Primary SEO -->
-    <title>PatternRename — Batch File Renaming Tool | Multi-Pattern, RegExp &amp; Position-Based; Excel style</title>
-	<meta name="description" content="PatternRename is a free browser-based batch file renaming tool. Rename images, videos, documents and more using smart patterns, regular expressions, alphanumeric sequences, and character-position extraction — no installation required.">
+    <title>Bulk File Renamer Online – Free Batch Rename with Regex | PatternRename</title>
+	<meta name="description" content="Free online bulk file renamer. Batch rename photos, videos and documents with Excel-style Smart Fill, regex and live preview. No install, no upload.">
     <meta name="keywords" content="batch file rename, bulk rename, file renaming tool, pattern rename, regex rename, image rename, browser file tool, no install rename, multi-pattern rename">
     <meta name="author" content="PatternRename">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://patternrename.app/">
+    <link rel="canonical" href="https://patternrename.com/">
 
     <!-- Open Graph (Facebook / LinkedIn) -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="PatternRename — Batch File Renaming Tool">
     <meta property="og:description" content="Rename files in bulk right in your browser. Supports smart-fill patterns like Excel, RegExp, alphanumeric sequences and character-position extraction. Free, no file upload, no install.">
-    <meta property="og:url" content="https://patternrename.app/">
+    <meta property="og:url" content="https://patternrename.com/">
+    <meta property="og:image" content="https://patternrename.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="og:locale" content="en_US">
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://patternrename.com/og-image.png">
     <meta name="twitter:title" content="PatternRename — Batch File Renaming Tool">
     <meta name="twitter:description" content="Free browser-based batch renaming: patterns, RegExp, sequences. No install required.">
 
@@ -48,7 +52,7 @@
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Any",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "url": "https://patternrename.app/"
+      "url": "https://patternrename.com/"
     }
     </script>
 
@@ -339,14 +343,14 @@
             .welcome-icon { display: none; }
         }
         .welcome-icon { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
-        .welcome-text h2 {
+        .welcome-text h1 {
             font-size: 15px;
             font-weight: 700;
             color: #1e1b4b;
             margin-bottom: 5px;
         }
         @media (max-width: 600px) {
-            .welcome-text h2 { font-size: 13px; }
+            .welcome-text h1 { font-size: 13px; }
         }
         .welcome-text p {
             font-size: 13px;
@@ -407,6 +411,7 @@
             .optional-col-group { width: 100%; flex-wrap: wrap; }
             .toolbar-group-label { font-size: 9px; }
         }
+    .guide{max-width:720px;margin:32px auto 8px;line-height:1.6;font-size:14px;color:#333}.guide h2{font-size:20px;margin:24px 0 8px}.guide h3{font-size:15px;margin:14px 0 2px}.guide ol{padding-left:20px}
     </style>
     <!-- Cloudflare Zaraz safety shim: zaraz may not be injected on mobile/direct paths,
          causing every button onclick to throw ReferenceError and silently kill the action.
@@ -544,7 +549,7 @@
         <div class="welcome-banner" id="welcomeBanner">
             <div class="welcome-icon" aria-hidden="true">✏️</div>
             <div class="welcome-text">
-                <h2 elementtiming="lcp-heading">Batch-rename files — online, no file upload, no install needed, unlimited, Excel convenient tool</h2>
+                <h1 elementtiming="lcp-heading">Free online bulk file renamer: batch rename files in your browser</h1>
                 <p>Fill seed values, then Smart Fill sequence, preview result.</p>
                 <div class="welcome-steps">
                     <div class="step-pill">① Load folder</div>
@@ -682,7 +687,30 @@
 
 
 
-    </div><script>
+    
+<section class="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">How to batch rename files online</h2>
+  <ol>
+    <li>Click <b>Load &amp; Reset</b> and choose a folder.</li>
+    <li>Type text, positions such as <code>[1-5]</code>, or a regex such as <code>/\d+/</code> into the columns. Fill two rows and use <b>Smart Fill</b> to complete the rest.</li>
+    <li>Check the preview column, then click <b>Rename All Files</b>.</li>
+  </ol>
+  <h2>What you can use it for</h2>
+  <h3>Rename photos in sequence</h3>
+  <p>Give camera files such as DSC_0001 meaningful names like Trip_01, Trip_02, using timestamps to check their order.</p>
+  <h3>Organise lab and time-lapse images</h3>
+  <p>Label samples by group and replicate (A01, A02, B01) and see the time difference between shots.</p>
+  <h3>Sort files into folders</h3>
+  <p>End a column with <code>/</code> to create a subfolder and move the renamed files into it.</p>
+  <h2>Questions</h2>
+  <h3>Are my files uploaded?</h3>
+  <p>No. Files are renamed on your own computer. Your file names and contents are not sent to a server.</p>
+  <h3>Which browsers work?</h3>
+  <p>Desktop Chrome, Edge, Brave or Opera. Firefox, Safari and phones can’t rename files with this tool.</p>
+  <h3>Can it replace a desktop renaming program?</h3>
+  <p>For pattern, sequence and regex renaming inside a folder, yes, with nothing to install. See the <a href="help">full guide</a>.</p>
+</section>
+</div><script>
 
 function toggleTips() {
     const tips  = document.getElementById("tips");

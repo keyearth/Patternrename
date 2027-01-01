@@ -2,7 +2,7 @@
 PatternRename is a high-efficiency, browser-based utility designed for precision batch renaming. Originally developed to manage time-sensitive laboratory photography, it has evolved into a versatile tool for renaming images, videos, and documents using advanced pattern recognition, Regular Expressions (RegExp), and coordinate-based character extraction.
 # Key Features
 * Zero Installation: Runs entirely in the browser using the HTML5 File System Access API. No executables or IT approvals required—perfect for restricted corporate environments.
-* Smart Fill (Pattern Intelligence): Simply fill in the first two rows, and the "Smart Fill" engine will detect the sequence (alphanumeric, arithmetic, or repeating patterns) and complete the rest automatically.
+* Smart Fill (Pattern Intelligence): Only row 1 is required (a single value is copied down). Add more rows to show a sequence, and the "Smart Fill" engine will detect the sequence (alphanumeric, arithmetic, or repeating patterns) and complete the rest automatically.
 * Coordinate-Based Extraction: Use [i,j] syntax to extract specific characters from original filenames (e.g., [1-5] for the first five characters).
 * RegExp Support: Use standard Regular Expressions (e.g., /(\d+)/) to pull specific data points from existing filenames.
 * Subfolder Migration: By adding a / at the end of a pattern, the tool will automatically create subdirectories and move the renamed files into them.
@@ -16,7 +16,7 @@ PatternRename is a high-efficiency, browser-based utility designed for precision
 # 📖 Quick Start
 * Load Folder: Click ▶ Load & Reset to select your local directory.  
 * Define Patterns: Enter your rules in the Col inputs (text, [positions], or /regex/).  
-* Smart Fill: Fill the first two rows and click ⚡ Smart Fill All to propagate the pattern.  
+* Smart Fill: Fill row 1 (add more rows to set a sequence) and click ⚡ Smart Fill All to propagate the pattern.  
 Execute: Verify the New Filename Preview and click ✎ Rename All Files to apply changes.  
 # 🔒 Privacy & Security
 This is a "Green App." All processing occurs locally within your browser's memory. No files, filenames, or metadata are ever uploaded to a server—ensuring 100% data privacy and security. 
